@@ -12,7 +12,7 @@
 
 ## O co chodzi
 
-Budżet Domowy pomaga ogarnąć, ile wpływa, ile wypływa i gdzie to wszystko znika. Zrobiłem go dla siebie, bo chciałem mieć konta, inwestycje, lokaty, kredyt i PIT w jednym miejscu.
+Budżet Domowy pomaga ogarnąć, ile wpływa, ile wypływa i gdzie to wszystko znika. Aplikację zrobiłem dla siebie, bo chciałem mieć konta, inwestycje, lokaty, kredyt i PIT w jednym miejscu; ale w toku twórczości AI - może kogoś zainspiruje.
 
 Program nie łączy się z Twoim bankiem. Pobierasz wyciąg ze strony banku, wrzucasz plik i oglądasz podgląd, zanim cokolwiek się zapisze.
 
