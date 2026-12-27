@@ -1,0 +1,28 @@
+node_modules
+out/
+release/
+dist/
+coverage/
+.tmp/
+.electron-builder-cache/
+*.tsbuildinfo
+
+# Klient Prisma, odtwarzany przez `npm run prisma:generate`.
+src/main/infrastructure/persistence/generated/
+
+# Dane użytkownika, klucze i wyniki lokalnej diagnostyki nigdy nie trafiają do repozytorium.
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.tbbackup
+*.key
+*.pem
+*.pfx
+.env
+.env.*
+*.log
+
+.DS_Store
+Thumbs.db

@@ -1,0 +1,2 @@
+# Plik zarzadzany przez Prisma Migrate.
+provider = "sqlite"

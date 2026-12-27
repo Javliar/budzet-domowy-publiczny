@@ -1,0 +1,783 @@
+// Twój budżet — schemat bazy. Klient generowany jako prisma-client-js (driver adapters).
+// Runtime laczy sie przez better-sqlite3-multiple-ciphers (AES-256) + prisma-generic-better-sqlite3.
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+  output          = "../src/main/infrastructure/persistence/generated"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────── Konta ───────────
+model Account {
+  id          String      @id @default(uuid())
+  name        String
+  institution String // "PKO_BP", "XTB", ...
+  type        AccountType
+  currency    String // ISO 4217
+  brokerAccountKind BrokerAccountKind?
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  deletedAt   DateTime?
+
+  transactions Transaction[] @relation("AccountTransactions")
+  transfersIn  Transaction[] @relation("CounterAccount")
+  positions    Position[]
+  trades       Trade[]
+  bonds        Bond[]
+  xtbCashOperations XtbCashOperation[]
+  xtbClosedPositions XtbClosedPosition[]
+  taxMetadata TaxAccountMetadata?
+
+  @@index([type])
+  @@index([institution])
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  CASH
+  CREDIT_CARD
+  INVESTMENT
+  BOND
+}
+
+enum BrokerAccountKind {
+  STANDARD_PLN
+  STANDARD_USD
+  IKE
+  IKZE
+}
+
+// ─────────── Kategorie ───────────
+model Category {
+  id        String       @id @default(uuid())
+  name      String
+  kind      CategoryKind
+  parentId  String?
+  parent    Category?    @relation("Sub", fields: [parentId], references: [id])
+  children  Category[]   @relation("Sub")
+  color     String?
+  icon      String?
+  isActive  Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  transactions Transaction[]
+  rules        CategorizationRule[]
+
+  @@index([parentId])
+}
+
+enum CategoryKind {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+// ─────────── Transakcje ───────────
+model Transaction {
+  id                 String          @id @default(uuid())
+  accountId          String
+  account            Account         @relation("AccountTransactions", fields: [accountId], references: [id])
+  operationDate      DateTime
+  bookingDate        DateTime
+  description        String
+  rawDescription     String?
+  counterpartyName   String?
+  transactionTitle   String?
+  operationType      String?
+  amountMinor        BigInt // grosze
+  currency           String
+  amountBaseMinor    BigInt? // przeliczone na PLN
+  type               TransactionType
+  categoryId         String?
+  category           Category?       @relation(fields: [categoryId], references: [id])
+  counterAccountId   String?
+  counterAccount     Account?        @relation("CounterAccount", fields: [counterAccountId], references: [id])
+  isInternalTransfer Boolean         @default(false)
+  transferGroupId    String?
+  note               String?
+  importBatchId      String?
+  importBatch        ImportBatch?    @relation(fields: [importBatchId], references: [id])
+  dedupHash          String
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  deletedAt          DateTime?
+
+  @@unique([accountId, dedupHash])
+  @@index([accountId, bookingDate])
+  @@index([bookingDate])
+  @@index([categoryId])
+  @@index([type])
+  @@index([transferGroupId])
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+  CORRECTION
+}
+
+// ─────────── Reguly kategoryzacji ───────────
+model CategorizationRule {
+  id         String    @id @default(uuid())
+  priority   Int       @default(100)
+  field      RuleField @default(DESCRIPTION)
+  matchType  MatchType @default(CONTAINS)
+  pattern    String
+  categoryId String
+  category   Category  @relation(fields: [categoryId], references: [id])
+  isLearned  Boolean   @default(false)
+  isEnabled  Boolean   @default(true)
+  hitCount   Int       @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([priority])
+}
+
+enum RuleField {
+  DESCRIPTION
+  COUNTERPARTY
+  OPERATION_TYPE
+  AMOUNT
+}
+
+enum MatchType {
+  CONTAINS
+  STARTS_WITH
+  EQUALS
+  REGEX
+}
+
+// ─────────── Import ───────────
+model ImportProfile {
+  id               String        @id @default(uuid())
+  institution      String
+  name             String
+  format           FileFormat
+  delimiter        String?
+  encoding         String        @default("utf-8")
+  dateFormat       String
+  decimalSeparator String        @default(",")
+  columnMapping    String // JSON kolumna->pole kanoniczne
+  isDefault        Boolean       @default(false)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  batches          ImportBatch[]
+}
+
+enum FileFormat {
+  CSV
+  XLSX
+  PDF
+}
+
+model ImportBatch {
+  id            String        @id @default(uuid())
+  profileId     String?
+  profile       ImportProfile? @relation(fields: [profileId], references: [id])
+  fileName      String
+  fileHash      String
+  rowCount      Int
+  importedCount Int
+  skippedCount  Int
+  status        ImportStatus  @default(COMPLETED)
+  importedAt    DateTime      @default(now())
+  transactions  Transaction[]
+}
+
+enum ImportStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  PARTIAL
+}
+
+// ─────────── Portfel gieldowy ───────────
+model Instrument {
+  id        String         @id @default(uuid())
+  ticker    String
+  isin      String?
+  name      String
+  type      InstrumentType
+  currency  String
+  exchange  String?
+  providerSymbol String?
+  quoteProvider String         @default("AUTO")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  positions Position[]
+  trades    Trade[]
+  dividends DividendEvent[]
+  quotes    PriceQuote[]
+  brokerAliases BrokerInstrumentAlias[]
+  xtbCashOperations XtbCashOperation[]
+  xtbClosedPositions XtbClosedPosition[]
+
+  @@unique([ticker, currency])
+  @@index([isin])
+}
+
+enum InstrumentType {
+  STOCK
+  ETF
+  FUND
+  BOND_MARKET
+  CRYPTO
+  OTHER
+}
+
+model Position {
+  id               String         @id @default(uuid())
+  instrumentId     String
+  instrument       Instrument     @relation(fields: [instrumentId], references: [id])
+  accountId        String
+  account          Account        @relation(fields: [accountId], references: [id])
+  quantity         Decimal
+  avgPriceMinor    BigInt
+  status           PositionStatus @default(OPEN)
+  openedAt         DateTime
+  closedAt         DateTime?
+  realizedPnlMinor BigInt?
+
+  @@index([instrumentId])
+  @@index([accountId, status])
+}
+
+enum PositionStatus {
+  OPEN
+  CLOSED
+}
+
+model Trade {
+  id              String     @id @default(uuid())
+  instrumentId    String
+  instrument      Instrument @relation(fields: [instrumentId], references: [id])
+  accountId       String
+  account         Account    @relation(fields: [accountId], references: [id])
+  side            TradeSide
+  quantity        Decimal
+  priceMinor      BigInt
+  commissionMinor BigInt     @default(0)
+  taxMinor        BigInt     @default(0)
+  currency        String
+  executedAt      DateTime
+  externalId      String?
+  createdAt       DateTime   @default(now())
+
+  @@unique([accountId, externalId])
+  @@index([instrumentId, executedAt])
+}
+
+enum TradeSide {
+  BUY
+  SELL
+}
+
+model DividendEvent {
+  id           String     @id @default(uuid())
+  instrumentId String
+  instrument   Instrument @relation(fields: [instrumentId], references: [id])
+  amountMinor  BigInt
+  taxMinor     BigInt     @default(0)
+  currency     String
+  paidAt       DateTime
+  externalId   String?
+
+  @@index([instrumentId, paidAt])
+}
+
+
+model BrokerInstrumentAlias {
+  id             String     @id @default(uuid())
+  broker         String
+  brokerTicker   String
+  brokerName     String?
+  isin           String?
+  exchange       String?
+  providerSymbol String?
+  instrumentId   String
+  instrument     Instrument @relation(fields: [instrumentId], references: [id])
+  confidence     Int        @default(50)
+  lastSeenAt     DateTime   @default(now())
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@unique([broker, brokerTicker])
+  @@index([instrumentId])
+}
+
+enum XtbCashOperationType {
+  STOCK_PURCHASE
+  STOCK_SELL
+  DIVIDEND
+  WITHHOLDING_TAX
+  DEPOSIT
+  WITHDRAWAL
+  FREE_FUNDS_INTEREST
+  FREE_FUNDS_INTEREST_TAX
+  IKE_DEPOSIT
+  IKZE_DEPOSIT
+  OTHER
+}
+
+model XtbCashOperation {
+  id                      String               @id @default(uuid())
+  accountId               String
+  account                 Account              @relation(fields: [accountId], references: [id])
+  instrumentId            String?
+  instrument              Instrument?          @relation(fields: [instrumentId], references: [id])
+  type                    XtbCashOperationType
+  rawType                 String
+  ticker                  String?
+  instrumentName          String?
+  time                    DateTime
+  amountMinor             BigInt
+  currency                String
+  externalId              String
+  comment                 String?
+  product                 String?
+  sourceFile              String
+  sourceRowHash           String
+  matchedClosedPositionId String?
+  createdAt               DateTime             @default(now())
+
+  @@unique([accountId, externalId])
+  @@index([accountId, time])
+  @@index([ticker])
+}
+
+model XtbClosedPosition {
+  id                       String     @id @default(uuid())
+  accountId                String
+  account                  Account    @relation(fields: [accountId], references: [id])
+  instrumentId             String?
+  instrument               Instrument? @relation(fields: [instrumentId], references: [id])
+  positionId               String
+  ticker                   String
+  instrumentName           String
+  category                 String?
+  rawType                  String?
+  side                     TradeSide
+  volume                   Decimal
+  openPriceMinor           BigInt
+  openTime                 DateTime
+  closePriceMinor          BigInt
+  closeTime                DateTime
+  purchaseValueMinor       BigInt
+  saleValueMinor           BigInt
+  profitLossMinor          BigInt
+  grossProfitMinor         BigInt
+  commissionMinor          BigInt     @default(0)
+  stopLossMinor            BigInt?
+  takeProfitMinor          BigInt?
+  marginMinor              BigInt?
+  swapMinor                BigInt?
+  rolloverMinor            BigInt?
+  openConversionRate       String?
+  closeConversionRate      String?
+  closeOrigin              String?
+  currency                 String
+  comment                  String?
+  product                  String?
+  sourceFile               String
+  sourceRowHash            String
+  createdAt                DateTime   @default(now())
+
+  @@unique([accountId, sourceRowHash])
+  @@index([accountId, positionId])
+  @@index([accountId, closeTime])
+  @@index([ticker])
+}
+
+model PriceQuote {
+  id           String     @id @default(uuid())
+  instrumentId String
+  instrument   Instrument @relation(fields: [instrumentId], references: [id])
+  date         DateTime
+  closeMinor   BigInt
+  source       String
+
+  @@unique([instrumentId, date])
+  @@index([instrumentId, date])
+}
+
+// ─────────── Obligacje skarbowe ───────────
+model Bond {
+  id                      String           @id @default(uuid())
+  accountId               String?
+  account                 Account?         @relation(fields: [accountId], references: [id])
+  type                    BondType
+  seriesCode              String
+  purchaseDate            DateTime
+  maturityDate            DateTime
+  nominalValueMinor       BigInt
+  quantity                Int
+  firstPeriodRateBps      Int
+  marginBps               Int              @default(0)
+  indexation              IndexationType   @default(NONE)
+  interestHandling        InterestHandling
+  payoutFrequency         PayoutFrequency
+  earlyRedemptionFeeMinor BigInt           @default(0)
+  isRedeemed              Boolean          @default(false)
+  redeemedAt              DateTime?
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+
+  periods BondInterestPeriod[]
+
+  @@index([type])
+  @@index([maturityDate])
+}
+
+enum BondType {
+  OTS
+  ROR
+  DOR
+  TOS
+  COI
+  EDO
+}
+
+enum IndexationType {
+  NONE
+  CPI
+  REFERENCE_RATE
+}
+
+enum InterestHandling {
+  PAYOUT
+  CAPITALIZED
+}
+
+enum PayoutFrequency {
+  AT_MATURITY
+  MONTHLY
+  ANNUAL
+}
+
+model BondInterestPeriod {
+  id                   String   @id @default(uuid())
+  bondId               String
+  bond                 Bond     @relation(fields: [bondId], references: [id], onDelete: Cascade)
+  periodIndex          Int
+  startDate            DateTime
+  endDate              DateTime
+  rateBps              Int
+  isProjected          Boolean  @default(false)
+  accruedInterestMinor BigInt   @default(0)
+
+  @@unique([bondId, periodIndex])
+}
+
+// ─────────── Dane rynkowe / makro ───────────
+model InflationReading {
+  id        String @id @default(uuid())
+  year      Int
+  month     Int
+  cpiYoYBps Int
+  source    String @default("GUS")
+
+  @@unique([year, month])
+}
+
+model ReferenceRate {
+  id            String   @id @default(uuid())
+  effectiveDate DateTime
+  rateBps       Int
+  source        String   @default("NBP")
+
+  @@unique([effectiveDate])
+}
+
+model FxRate {
+  id         String   @id @default(uuid())
+  date       DateTime
+  base       String
+  quote      String
+  rateMicros BigInt
+  source     String   @default("NBP")
+
+  @@unique([date, base, quote])
+  @@index([base, quote, date])
+}
+
+// ─────────── Agregaty (wydajnosc) ───────────
+model MonthlySummary {
+  id            String   @id @default(uuid())
+  year          Int
+  month         Int
+  accountId     String?
+  incomeMinor   BigInt   @default(0)
+  expenseMinor  BigInt   @default(0)
+  cashflowMinor BigInt   @default(0)
+  currency      String   @default("PLN")
+  updatedAt     DateTime @updatedAt
+
+  @@unique([year, month, accountId])
+}
+
+model NetWorthSnapshot {
+  id             String   @id @default(uuid())
+  date           DateTime
+  cashMinor      BigInt
+  portfolioMinor BigInt
+  bondsMinor     BigInt
+  netWorthMinor  BigInt
+  currency       String   @default("PLN")
+
+  @@unique([date])
+}
+
+// ─────────── Sync (przyszlosc) ───────────
+model ChangeLog {
+  id         String    @id @default(uuid())
+  entityType String
+  entityId   String
+  operation  String
+  payload    String?
+  occurredAt DateTime  @default(now())
+  syncedAt   DateTime?
+
+  @@index([syncedAt])
+  @@index([entityType, entityId])
+}
+
+// ─────────── Ustawienia ───────────
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+
+// ─────────── Majątek, budżety i cele finansowe — v4 ───────────
+enum CustomAssetType {
+  REAL_ESTATE
+  PRECIOUS_METAL
+  DEPOSIT
+  CASH_OUTSIDE_BANK
+  PRIVATE_LOAN
+  OTHER
+}
+
+model CustomAsset {
+  id                 String          @id @default(uuid())
+  name               String
+  type               CustomAssetType
+  currentValueMinor  BigInt
+  purchaseValueMinor BigInt?
+  currency           String          @default("PLN")
+  valuationDate      DateTime
+  note               String?
+  isActive           Boolean         @default(true)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  @@index([type])
+  @@index([isActive])
+}
+
+enum LiabilityType {
+  MORTGAGE
+  CREDIT_CARD
+  LOAN
+  LEASING
+  OTHER
+}
+
+model Liability {
+  id                  String        @id @default(uuid())
+  name                String
+  type                LiabilityType
+  currentBalanceMinor BigInt
+  currency            String        @default("PLN")
+  interestRateBps     Int?
+  monthlyPaymentMinor BigInt?
+  dueDate             DateTime?
+  note                String?
+  isActive            Boolean       @default(true)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([type])
+  @@index([isActive])
+}
+
+// Kredyt z harmonogramem: dane umowy + zdarzenia (zmiana oprocentowania, nadpłaty, wakacje, korekta salda).
+// Harmonogram liczy src/shared/loanSchedule.ts; powiązane zobowiązanie (Liability) jest aktualizowane z harmonogramu.
+model Loan {
+  id               String      @id @default(uuid())
+  name             String
+  lender           String?
+  kind             String      @default("MORTGAGE")
+  principalMinor   BigInt
+  currency         String      @default("PLN")
+  startDate        DateTime?
+  firstPaymentDate DateTime
+  termMonths       Int
+  annualRateBps    Int
+  installmentType  String      @default("ANNUITY")
+  paymentAccountId String?
+  liabilityId      String?
+  note             String?
+  isActive         Boolean     @default(true)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  events           LoanEvent[]
+
+  @@index([isActive])
+}
+
+model LoanEvent {
+  id            String    @id @default(uuid())
+  loanId        String
+  type          String
+  date          DateTime
+  amountMinor   BigInt?
+  annualRateBps Int?
+  mode          String?
+  repeatMonthly Boolean   @default(false)
+  untilDate     DateTime?
+  feeBps        Int?
+  note          String?
+  createdAt     DateTime  @default(now())
+  loan          Loan      @relation(fields: [loanId], references: [id], onDelete: Cascade)
+
+  @@index([loanId, date])
+}
+
+enum FinancialGoalType {
+  EMERGENCY_FUND
+  SAVING
+  INVESTMENT_LIMIT
+  DEBT_PAYDOWN
+  OTHER
+}
+
+model FinancialGoal {
+  id                 String            @id @default(uuid())
+  name               String
+  type               FinancialGoalType @default(SAVING)
+  targetAmountMinor  BigInt
+  currentAmountMinor BigInt            @default(0)
+  currency           String            @default("PLN")
+  targetDate         DateTime?
+  note               String?
+  isArchived         Boolean           @default(false)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([type])
+  @@index([isArchived])
+}
+
+model MonthlyBudget {
+  id            String   @id @default(uuid())
+  year          Int
+  month         Int
+  categoryId    String?
+  categoryName  String
+  plannedMinor  BigInt
+  rolloverMinor BigInt   @default(0)
+  currency      String   @default("PLN")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([year, month, categoryId])
+  @@index([year, month])
+}
+
+model BenchmarkSnapshot {
+  id         String   @id @default(uuid())
+  symbol     String
+  name       String
+  date       DateTime
+  valueMinor BigInt
+  currency   String   @default("PLN")
+  source     String   @default("MANUAL")
+  createdAt  DateTime @default(now())
+
+  @@unique([symbol, date])
+  @@index([symbol, date])
+}
+
+// Separate, profile-local tax/funding workspace. No simulated trades in the real ledger.
+model TaxHousehold {
+  id String @id @default("household")
+  marriageDate String?
+  communityFrom String?
+  communityTo String?
+  updatedAt DateTime @updatedAt
+  people TaxPerson[]
+}
+
+model TaxPerson {
+  id String @id @default(uuid())
+  householdId String @default("household")
+  household TaxHousehold @relation(fields: [householdId], references: [id], onDelete: Restrict)
+  name String
+  birthDate String?
+  taxResidence String @default("UNKNOWN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  accounts TaxAccountMetadata[]
+  incomes TaxIncomeEntry[]
+  annualData TaxAnnualData[]
+  @@index([householdId])
+}
+
+model TaxAccountMetadata {
+  accountId String @id
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  ownerId String?
+  owner TaxPerson? @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  taxTreatment String @default("UNKNOWN")
+  openingDate String?
+  updatedAt DateTime @updatedAt
+  @@index([ownerId])
+}
+
+model TaxIncomeEntry {
+  id String @id @default(uuid())
+  personId String
+  person TaxPerson @relation(fields: [personId], references: [id], onDelete: Restrict)
+  taxYear Int
+  sourceType String
+  receivedOn String
+  revenueMinor BigInt
+  costsMinor BigInt @default(0)
+  socialMinor BigInt @default(0)
+  advancesMinor BigInt @default(0)
+  evidence String @default("MANUAL")
+  note String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([personId, taxYear, receivedOn])
+}
+
+model TaxAnnualData {
+  personId String
+  person TaxPerson @relation(fields: [personId], references: [id], onDelete: Cascade)
+  taxYear Int
+  valueJson String
+  updatedAt DateTime @updatedAt
+  @@id([personId, taxYear])
+}
+
+model FundingScenario {
+  id String @id @default(uuid())
+  name String
+  inputJson String
+  snapshotJson String
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}

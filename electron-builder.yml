@@ -1,0 +1,48 @@
+appId: pl.budzetdomowy.app
+productName: Budżet Domowy
+directories:
+  output: release
+  buildResources: resources
+afterPack: scripts/after-pack.cjs
+# Moduły natywne mają gotowe pliki Node-API, wspólne dla Node i Electrona; przebudowa tylko wymagałaby kompilatora.
+npmRebuild: false
+files:
+  - out/**/*
+  - package.json
+# Natywne moduly i klient Prisma musza byc rozpakowane z ASAR.
+asarUnpack:
+  - "**/*.node"
+  - "**/node_modules/better-sqlite3-multiple-ciphers/**"
+  - "**/node_modules/argon2/**"
+  - "**/node_modules/@prisma/**"
+  - "**/node_modules/.prisma/**"
+  - "src/main/infrastructure/persistence/generated/**"
+extraResources:
+  # Migracje SQL aplikowane w runtime do zaszyfrowanej bazy.
+  - from: prisma/migrations
+    to: migrations
+  - from: resources/icon.png
+    to: icon.png
+win:
+  icon: resources/icon.ico
+  executableName: Budzet Domowy
+  # Ikona i metadane sa osadzane przez lokalny hook afterPack. Omija to
+  # wymagajacy dowiazan symbolicznych pakiet winCodeSign na Windows.
+  signAndEditExecutable: false
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  artifactName: ${productName}-Setup-${version}.${ext}
+  oneClick: false
+  perMachine: true
+  differentialPackage: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+portable:
+  artifactName: ${productName}-Portable-${version}.${ext}

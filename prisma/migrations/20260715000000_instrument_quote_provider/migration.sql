@@ -1,0 +1,1 @@
+ALTER TABLE "Instrument" ADD COLUMN "quoteProvider" TEXT NOT NULL DEFAULT 'AUTO';
