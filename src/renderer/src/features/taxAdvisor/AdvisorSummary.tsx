@@ -6,6 +6,7 @@ import { advisorHints, documentsChecklist, yearBalance, type AdvisorHint } from 
 import { PIT_FREE_AMOUNT_MINOR, PIT_SCALE_2026 } from '@shared/pitScale';
 import { annualReturnDeadline, annualReturnDeadlineLabel } from '@shared/taxDeadlines';
 import { warsawToday } from '@shared/warsawToday';
+import { fillHeightSx } from '../../ui/fillHeight';
 import { TaxYearNotice } from '../taxFunding/TaxYearNotice';
 import { Panel, signed, zl, type AdvisorData, type AdvisorView } from './TaxAdvisor';
 
@@ -40,7 +41,7 @@ export function AdvisorSummary({ year, d, onBack, onOpen }: { year: number; d: A
     forecasts, investors: investors.length, lossDeductionMinor: sum(investors.map((p) => big((d.byPerson[p.id] as any)?.pit38?.deductionMinor))),
     ikzeDeductionMinor: sum(col('ikzeDeductionMinor')), year, thresholdMinor: PIT_SCALE_2026.thresholdMinor, freeAmountMinor: PIT_FREE_AMOUNT_MINOR, formatZl: (m) => zl(m)
   });
-  return <Stack spacing={2.5} data-year-summary>
+  return <Stack spacing={2.5} sx={fillHeightSx} data-year-summary>
     <Stack direction="row" justifyContent="space-between" alignItems="flex-end" gap={1} flexWrap="wrap">
       <Box><Button size="small" onClick={onBack} sx={{ ml: -1 }}>← Pulpit podatkowy</Button><Typography component="h2" sx={{ fontSize: 26, fontWeight: 700 }}>Podsumowanie roku {year}</Typography><Typography color="text.secondary">Tak będą wyglądały Wasze zeznania przy obecnych danych.</Typography></Box>
       <Button variant="outlined" onClick={() => window.print()}>Drukuj / PDF</Button>
@@ -57,7 +58,7 @@ export function AdvisorSummary({ year, d, onBack, onOpen }: { year: number; d: A
     {hints.length > 0 && <HintList hints={hints} />}
 
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', xl: 'minmax(0,1.35fr) minmax(0,1fr)' }, gap: 2.5 }}>
-      <Stack spacing={2.5}>
+      <Stack spacing={2.5} sx={fillHeightSx}>
         <Card variant="outlined"><CardContent>
           <Stack direction="row" justifyContent="space-between" alignItems="baseline" gap={1}><Typography sx={{ fontSize: 17, fontWeight: 650 }}>PIT-37 — praca i zlecenia{joint ? ' (wspólnie)' : ''}</Typography>{forecasts > 0 && <Chip size="small" color="warning" label="szacunek z prognoz" />}</Stack>
           <Box sx={{ overflowX: 'auto' }}><Table size="small" sx={{ mt: 1, minWidth: 520, '& td': { py: 1, whiteSpace: 'normal' }, '& td:not(:first-of-type), & th:not(:first-of-type)': { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }} data-pit37-table>
@@ -94,7 +95,7 @@ export function AdvisorSummary({ year, d, onBack, onOpen }: { year: number; d: A
           <Typography variant="caption" color="text.secondary">Składka zdrowotna to szacunek 9% od brutto po składkach ZUS.</Typography>
         </CardContent></Card>
       </Stack>
-      <Stack spacing={2.5}>
+      <Stack spacing={2.5} sx={fillHeightSx}>
         {investors.map((p) => { const b: any = d.byPerson[p.id]; const x = b.pit38; return <Card key={p.id} variant="outlined" data-pit38-summary><CardContent>
           <Typography sx={{ fontSize: 17, fontWeight: 650 }}>PIT-38 — inwestycje ({p.name})</Typography>
           {x.totalMinor === null ? <Alert severity="warning" sx={{ mt: 1 }} action={<Button onClick={() => onOpen(5)}>Krok 5</Button>}>PIT-38 nie jest jeszcze policzony.</Alert> : <Table size="small" data-pit38-table sx={{ mt: 1, width: '100%', minWidth: 0, tableLayout: 'auto', '& td': { maxWidth: 'none !important', overflow: 'visible !important', textOverflow: 'clip !important' }, '& td:first-of-type': { whiteSpace: 'normal !important', width: '100%' }, '& td:last-of-type': { whiteSpace: 'nowrap !important', fontVariantNumeric: 'tabular-nums', pl: 3 } }}><TableBody>

@@ -71,6 +71,7 @@ import { validateBpsInput } from './features/savings/bondHelpers';
 import { SavingsTab } from './features/savings/SavingsTab';
 import { SavingsDialogs } from './features/savings/SavingsDialogs';
 import { ReportsTab } from './features/reports/ReportsTab';
+import { fillHeightSx } from './ui/fillHeight';
 import { PortfolioAnalyticsSection } from './features/reports/PortfolioAnalyticsSection';
 import { WealthTab } from './features/wealth/WealthTab';
 import { NotesPanel, RecurringPaymentsPanel, TaxDeadlinesCard } from './features/planning/PlanningPanels';
@@ -1229,7 +1230,7 @@ export default function App(): JSX.Element {
           </Drawer>
         )}
 
-        <Box component="main" sx={{ flexGrow: 1, minWidth: 0, pt: isDesktop ? 0 : 7 }}>
+        <Box component="main" sx={{ ...fillHeightSx, flexGrow: 1, minWidth: 0, pt: isDesktop ? 0 : 7 }}>
           {/* Ukryty wizualnie nagłówek dla czytników ekranu. Wymiary w px: w sx MUI liczba 1 oznacza 100% i wypychała stronę. */}
           <Typography component="h1" sx={{ position: 'absolute', width: '1px', height: '1px', m: '-1px', p: 0, border: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{screenTitle(tab, wealthSection)}</Typography>
           {isDesktop && (
@@ -1245,8 +1246,8 @@ export default function App(): JSX.Element {
               onOpenSettings={openSystemSettings}
             />
           )}
-          <Container maxWidth={false} sx={{ py: { xs: 2, md: 3 }, px: { xs: 2, md: 3 }, width: '100%', maxWidth: 'none' }}>
-            <Stack spacing={3}>
+          <Container maxWidth={false} sx={{ ...fillHeightSx, py: { xs: 2, md: 3 }, px: { xs: 2, md: 3 }, width: '100%', maxWidth: 'none' }}>
+            <Stack spacing={3} sx={fillHeightSx}>
 
 
           <ErrorBoundary key={tab}>
@@ -1527,7 +1528,7 @@ export default function App(): JSX.Element {
           {tab === TAB.TAX && <Suspense fallback={<Alert severity="info">Wczytywanie modułu podatkowego…</Alert>}><TaxFundingTab /></Suspense>}
 
           {tab === TAB.PORTFOLIO && (
-            <Stack spacing={2.5}>
+            <Stack spacing={2.5} sx={fillHeightSx}>
               <BrokerAccountsPanel
                 brokerAccountSummaries={brokerAccountSummaries}
                 isAllBrokerAccountsSelected={isAllBrokerAccountsSelected}
@@ -1876,7 +1877,7 @@ export default function App(): JSX.Element {
           )}
 
           {tab === TAB.WEALTH && (
-            <Stack spacing={2.5}>
+            <Stack spacing={2.5} sx={fillHeightSx}>
               <PageToolbar title="Plan finansowy i majątek" context={wealthSection === 'BUDGETS' ? 'Budżety i cele' : 'Majątek'} actions={wealthSection === 'BUDGETS' ? <><Button variant="outlined" data-tour="add-goal" onClick={() => setBudgetPanel('GOAL')}>+ Cel finansowy</Button><Button variant="contained" data-tour="add-budget" onClick={() => setBudgetPanel('BUDGET')}>+ Budżet</Button></> : undefined} />
               <SectionTabs label="Sekcje planu" value={wealthSection} onChange={setWealthSection} options={[{ value: 'BUDGETS', label: 'Budżety i cele' }, { value: 'WEALTH', label: 'Majątek' }]} />
               {wealthSection === 'WEALTH' && (
@@ -1969,7 +1970,7 @@ export default function App(): JSX.Element {
           )}
 
           {tab === TAB.PLANNER && (
-            <Stack spacing={2.5}>
+            <Stack spacing={2.5} sx={fillHeightSx}>
               <PageToolbar title="Planer" context={planningSection === 'RECURRING' ? 'Płatności cykliczne' : 'Notatki'} />
               <TaxDeadlinesCard accounts={accounts.data ?? []} />
               <SectionTabs label="Sekcje planera" value={planningSection} onChange={setPlanningSection} options={[{ value: 'RECURRING', label: 'Płatności cykliczne' }, { value: 'NOTES', label: 'Notatki' }]} />

@@ -21,6 +21,7 @@ import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import { TaxYearDashboard, type TaxView } from './TaxYearDashboard';
 import { TaxAdvisor } from '../taxAdvisor/TaxAdvisor';
 import { defaultTaxYear } from '../taxAdvisor/yearOverviewModel';
+import { fillHeightSx } from '../../ui/fillHeight';
 
 type Overview = inferRouterOutputs<AppRouter>['taxFunding']['overview'];
 type Section = 'OVERVIEW' | 'HOUSEHOLD' | 'INCOMES' | 'ACCOUNTS' | 'TAX' | 'SCENARIOS' | 'ADVANCED';
@@ -57,7 +58,7 @@ export function TaxFundingTab(): JSX.Element {
   const refresh = async () => { await Promise.all([utils.taxFunding.setup.invalidate(), utils.taxFunding.overview.invalidate(), utils.taxFunding.taxReport.invalidate(), utils.taxFunding.journey.invalidate(), utils.taxFunding.advancedContext.invalidate(), utils.taxFunding.scenarios.invalidate(), utils.banking.listAccounts.invalidate(), utils.banking.listAccountOwners.invalidate()]); };
   const back = () => { setView({ kind: 'DASHBOARD' }); void refresh(); };
   const context = view.kind === 'DATA' ? 'Dane szczegółowe' : 'Doradca podatkowy';
-  return <Stack spacing={2.5}>
+  return <Stack spacing={2.5} sx={fillHeightSx}>
     <PageToolbar title="Podatki i finansowanie" context={context} />
     {view.kind !== 'DATA' && <TaxAdvisor year={year} onYear={setYear} onOpenData={() => setView({ kind: 'DATA' })} />}
     {view.kind === 'DATA' && <Stack spacing={2}><Button startIcon={<ArrowBackRoundedIcon />} sx={{ alignSelf: 'flex-start' }} onClick={back}>Pulpit podatków</Button><TaxFundingDetails key={year} initialYear={year} initialSection="OVERVIEW" /></Stack>}

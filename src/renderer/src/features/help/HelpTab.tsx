@@ -23,6 +23,7 @@ import ChevronRightOutlinedIcon from '@mui/icons-material/ChevronRightOutlined';
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import { HELP_ARTICLES, type HelpArticle } from './helpArticles';
 import { normalizeSearchText } from './helpSearch';
+import { fillHeightSx } from '../../ui/fillHeight';
 
 const articleSearchText = (article: HelpArticle): string =>
   normalizeSearchText([
@@ -66,7 +67,7 @@ export function HelpTab({ onStartTour }: { onStartTour: () => void }) {
     null;
 
   return (
-    <Stack spacing={2.5}>
+    <Stack spacing={2.5} sx={fillHeightSx}>
       <PageToolbar title="Pomoc" context="Lokalna baza instrukcji — działa bez internetu" actions={<Button variant="contained" data-tour="start-tour" startIcon={<SchoolOutlinedIcon />} onClick={onStartTour}>Uruchom samouczek</Button>} />
       <Card variant="outlined" sx={{ bgcolor: (t) => alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.12 : 0.07), borderColor: (t) => alpha(t.palette.primary.main, 0.25) }}>
         <CardContent sx={{ p: { xs: 2.5, md: 3.5 } }}>

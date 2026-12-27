@@ -25,6 +25,7 @@ import { pit37Result, pit38Total, yearBalance } from './advisorModel';
 import { AdvisorDecisions } from './AdvisorDecisions';
 import { AdvisorSummary } from './AdvisorSummary';
 import { TaxModeSwitch, TaxTimeline, YearOverview, type TaxMode } from './YearOverview';
+import { fillHeightSx } from '../../ui/fillHeight';
 
 export type AdvisorView = 'HOME' | 'SUMMARY' | 1 | 2 | 3 | 4 | 5 | 6;
 const STEPS: Array<{ id: 1 | 2 | 3 | 4 | 5 | 6; title: string }> = [
@@ -72,10 +73,10 @@ export function TaxAdvisor({ year, onYear, onOpenData }: { year: number; onYear:
   const status = stepStatus(d, visited);
   if (mode === 'OVERVIEW') return <YearOverview key={year} year={year} d={d} seen={seen.current} onYear={onYear} onMode={switchMode} onOpen={openSettlement} />;
   if (view === 'HOME') return <AdvisorHome year={year} d={d} status={status} onYear={onYear} onOpen={setView} onOpenData={onOpenData} onMode={switchMode} />;
-  if (view === 'SUMMARY') return <Stack spacing={2}><Box><TaxModeSwitch mode="SETTLEMENT" onMode={switchMode} /></Box><AdvisorSummary year={year} d={d} onBack={() => setView('HOME')} onOpen={setView} /></Stack>;
-  return <Stack spacing={2}><Box><TaxModeSwitch mode="SETTLEMENT" onMode={switchMode} /></Box><Box data-tax-advisor sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: '196px minmax(0,1fr) 248px' }, gap: 2.5, alignItems: 'start' }}>
+  if (view === 'SUMMARY') return <Stack spacing={2} sx={fillHeightSx}><Box><TaxModeSwitch mode="SETTLEMENT" onMode={switchMode} /></Box><AdvisorSummary year={year} d={d} onBack={() => setView('HOME')} onOpen={setView} /></Stack>;
+  return <Stack spacing={2} sx={fillHeightSx}><Box><TaxModeSwitch mode="SETTLEMENT" onMode={switchMode} /></Box><Box data-tax-advisor sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: '196px minmax(0,1fr) 248px' }, gap: 2.5, alignItems: 'start' }}>
     <StepNav current={view} status={status} onOpen={setView} />
-    <Box sx={{ minWidth: 0 }}>
+    <Box sx={{ minWidth: 0, alignSelf: { lg: 'stretch' }, display: { lg: 'flex' }, flexDirection: { lg: 'column' } }}>
       <Typography variant="body2" color="text.secondary" fontWeight={600}>Krok {view} z 6</Typography>
       {view === 1 && <StepFamily year={year} d={d} />}
       {view === 2 && <StepWork year={year} d={d} />}
@@ -83,7 +84,8 @@ export function TaxAdvisor({ year, onYear, onOpenData }: { year: number; onYear:
       {view === 4 && <StepPension year={year} d={d} />}
       {view === 5 && <StepInvest year={year} d={d} onGoStep={(n) => setView(n as AdvisorView)} />}
       {view === 6 && <AdvisorDecisions year={year} d={d} />}
-      <Stack direction="row" justifyContent="space-between" sx={{ mt: 3, pt: 2, borderTop: 1, borderColor: 'divider' }}>
+      <Box sx={{ flexGrow: 1, minHeight: 24 }} />
+      <Stack direction="row" justifyContent="space-between" sx={{ pt: 2, borderTop: 1, borderColor: 'divider' }}>
         <Button variant="outlined" onClick={() => setView(view === 1 ? 'HOME' : ((view - 1) as AdvisorView))}>{view === 1 ? 'Pulpit' : 'Wstecz'}</Button>
         {view < 6 ? <Button variant="contained" onClick={() => setView((view + 1) as AdvisorView)}>Dalej: {lowerFirst(STEPS[view]!.title)}</Button> : <Button variant="contained" onClick={() => setView('SUMMARY')}>Zobacz podsumowanie roku</Button>}
       </Stack>
@@ -162,7 +164,7 @@ function AdvisorHome({ year, d, status, onYear, onOpen, onOpenData, onMode }: { 
     5: pit38 === null ? 'do uzupełnienia' : `PIT-38 ${zl(pit38)}`,
     6: 'sprzedaż, wypłaty, dopłaty'
   };
-  return <Stack spacing={2.5} data-tax-advisor-home>
+  return <Stack spacing={2.5} sx={fillHeightSx} data-tax-advisor-home>
     <Stack direction="row" justifyContent="space-between" alignItems="flex-end" gap={1.5} flexWrap="wrap">
       <Box><Typography variant="body2" color="text.secondary">Zeznanie składasz do {annualReturnDeadlineLabel(year)}</Typography><Typography component="h2" sx={{ fontSize: 26, fontWeight: 700 }}>Twój rok podatkowy {year}</Typography></Box>
       <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">

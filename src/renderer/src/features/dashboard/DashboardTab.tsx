@@ -22,6 +22,7 @@ import { sectionLabel } from '../../ui/labels';
 import { RefreshIssuesTip } from '../../ui/RefreshIssues';
 import { ActionAlert, KpiCard, PageToolbar, ProgressRow, Sparkline } from '../../ui/kit';
 import { trimLeadingInactiveMonthlySeries } from '../../lib/chartSeries';
+import { fillHeightSx } from '../../ui/fillHeight';
 
 type DashboardMetricProps = {
   label: string;
@@ -291,7 +292,7 @@ export function DashboardTab({
   const focusTone = (item: any): 'warning' | 'info' => item.severity === 'warning' ? 'warning' : 'info';
 
   return (
-    <Stack spacing={2.25}>
+    <Stack spacing={2.25} sx={fillHeightSx}>
       {dashboard.isError && <Alert severity="error">Nie udało się wczytać dashboardu: {dashboard.error.message}</Alert>}
 
       <Box>

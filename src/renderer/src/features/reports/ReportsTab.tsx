@@ -6,6 +6,7 @@ import { TwoColumns } from '../../ui/layout';
 import { KpiCard, PageToolbar, SectionCard, SectionTabs } from '../../ui/kit';
 import { ReportCategoryTable } from './ReportCategoryTable';
 import { ACCOUNT_OWNER_NONE, accountsForOwner } from '@shared/accountOwnership';
+import { fillHeightSx } from '../../ui/fillHeight';
 
 /** Kompaktowy pasek filtrów raportu — te same pola i zachowanie co wcześniej. */
 function ReportFilterCard({ children, subheader }: { children: ReactNode; subheader: string }): JSX.Element {
@@ -140,7 +141,7 @@ export function ReportsTab({
   const sectionLabel = reportSection === 'INVESTMENTS' ? 'Oszczędzanie i portfel' : 'Konta i transakcje';
 
   return (
-    <Stack spacing={2.5}>
+    <Stack spacing={2.5} sx={fillHeightSx}>
       <PageToolbar title="Raporty" context={sectionLabel} />
       <SectionTabs
         label="Sekcje raportów"

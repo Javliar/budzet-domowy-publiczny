@@ -7,6 +7,7 @@ import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import { formatDateISO, formatMoney, majorToMinor } from '../../lib/format';
 import { SidePanel } from '../../ui/kit';
 import { TableActionButton } from '../../ui/tableTools';
+import { fillHeightSx } from '../../ui/fillHeight';
 
 const minorToInput = (minor: string): string => (Number(BigInt(minor)) / 100).toFixed(2).replace('.', ',');
 const isoDateInput = (iso?: string | null): string => iso ? new Date(iso).toISOString().slice(0, 10) : '';
@@ -124,7 +125,7 @@ export function BudgetsGoalsTab({
   };
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={3} sx={fillHeightSx}>
       <SidePanel open={panel === 'GOAL'} onClose={closePanel} eyebrow="Plan" title="Nowy cel finansowy" width={480}
         footer={<Stack direction="row" justifyContent="space-between" gap={1}><Button variant="outlined" onClick={closePanel}>Zamknij</Button><Button variant="contained" onClick={() => createFinancialGoal.mutate({ name: goalName, type: goalType, targetAmountMinor: majorToMinor(goalTarget, 'PLN'), currentAmountMinor: majorToMinor(goalCurrent, 'PLN'), currency: 'PLN', targetDate: dateOrNull(goalTargetDate) })}>Dodaj cel</Button></Stack>}>
         <Stack spacing={2}>

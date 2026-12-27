@@ -14,6 +14,7 @@ import { KpiCard, PageToolbar, ProgressRow, SectionCard, SectionTabs, SelectTile
 import { Chart } from '../../ui/Chart';
 import { applyChartTheme, chartPaletteFor } from '../../ui/chartTheme';
 import { bpsToText, minorToText, monthsLabel, parseAmountMinor, parseRateBps, pln, yearlySummary } from './loanForm';
+import { fillHeightSx } from '../../ui/fillHeight';
 
 type Section = 'SCHEDULE' | 'EVENTS' | 'SIMULATOR';
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' });
@@ -30,7 +31,7 @@ export function LoansTab({ accounts }: { accounts: AccountDto[] }): JSX.Element 
   const list = loans.data ?? [];
   const selected = list.find((l) => l.id === selectedId) ?? list[0] ?? null;
 
-  return <Stack spacing={2.5} data-loans-tab>
+  return <Stack spacing={2.5} sx={fillHeightSx} data-loans-tab>
     <PageToolbar title="Kredyty" actions={<Button variant="contained" startIcon={<AddIcon />} onClick={() => setEditing('new')}>Dodaj kredyt</Button>} />
     {loans.error && <Alert severity="error">{loans.error.message}</Alert>}
     {loans.isLoading ? <Alert severity="info">Wczytywanie kredytów…</Alert>
@@ -64,7 +65,7 @@ function LoanDetail({ loan, section, setSection, onEdit }: { loan: LoanSummaryDt
   const remove = trpc.loans.remove.useMutation({ onSuccess: () => { void utils.loans.list.invalidate(); void utils.finance.invalidate(); } });
   const s = loan.status;
   const cur = loan.currency;
-  return <Stack spacing={2.5}>
+  return <Stack spacing={2.5} sx={fillHeightSx}>
     <SectionCard title={loan.name} subtitle={[LOAN_KIND_LABELS[loan.kind], loan.lender, `${pln(Number(loan.principalMinor), cur)} na ${monthsLabel(loan.termMonths)}`, loan.installmentType === 'ANNUITY' ? 'raty równe' : 'raty malejące'].filter(Boolean).join(' · ')}
       action={<Stack direction="row" gap={0.5}>
         <Button size="small" startIcon={<EditOutlinedIcon />} onClick={onEdit}>Edytuj</Button>
@@ -123,7 +124,7 @@ function ScheduleSection({ loan }: { loan: LoanSummaryDto }) {
   const paidByDate = new Map((payments?.matches ?? []).map((m) => [m.date, m]));
   const missing = new Set(payments?.missing ?? []);
   const pending = new Set(payments?.pending ?? []);
-  return <Stack spacing={2.5}>
+  return <Stack spacing={2.5} sx={fillHeightSx}>
     <SectionCard title="Kapitał, odsetki i saldo w kolejnych latach" subtitle={data.data.baseline.interestMinor !== loan.totals.interestMinor ? `Bez nadpłat odsetki wyniosłyby ${pln(data.data.baseline.interestMinor, cur)}, a spłata skończyłaby się ${fmtDate(data.data.baseline.endDate)}.` : 'Słupki: kapitał i odsetki zapłacone w danym roku. Linia: saldo na koniec roku.'}>
       <Chart option={chart} height={300} />
     </SectionCard>
@@ -195,7 +196,7 @@ function EventsSection({ loan }: { loan: LoanSummaryDto }) {
       default: return 'rata przesunięta na koniec kredytu';
     }
   };
-  return <Stack spacing={2.5}>
+  return <Stack spacing={2.5} sx={fillHeightSx}>
     <SectionCard title="Dodaj zdarzenie" subtitle="Nadpłata zmniejsza saldo po racie z tego samego okresu. Zmiana oprocentowania działa od najbliższej raty. Saldo z banku nadpisuje wyliczenie, jeśli bank liczy inaczej.">
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5 }}>
         <TextField select size="small" label="Rodzaj" value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value as EventDraft['type'] })}>
@@ -256,7 +257,7 @@ export function SimulatorSection({ loan, initial }: { loan: LoanSummaryDto; init
   const signed = (minor: number) => `${minor > 0 ? '+' : ''}${pln(minor, cur)}`;
   const variantRows = comparison ? [{ label: 'Obecny plan', v: comparison.current }, { label: 'Krótszy okres', v: comparison.variants[0]! }, { label: 'Niższa rata', v: comparison.variants[1]! }] : [];
   const best = comparison ? [...comparison.variants].sort((a, b) => b.savedNetMinor - a.savedNetMinor)[0] : null;
-  return <Stack spacing={2.5}>
+  return <Stack spacing={2.5} sx={fillHeightSx}>
     <SectionCard title="Co, jeśli nadpłacę?" subtitle="Symulacja nie zapisuje niczego. Porównuje obecny plan (z zapisanymi nadpłatami) z dodatkową nadpłatą — od razu w obu wariantach rozliczenia.">
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5 }}>
         <TextField size="small" label={`Jednorazowo (${unit})`} value={oneOff} onChange={(e) => setOneOff(e.target.value)} error={!!oneOff && parseAmountMinor(oneOff) === null} />

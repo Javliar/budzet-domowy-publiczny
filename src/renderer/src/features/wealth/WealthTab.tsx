@@ -12,6 +12,7 @@ import { TwoColumns } from '../../ui/layout';
 import { KpiCard, SectionCard, SidePanel } from '../../ui/kit';
 import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined';
 import { TableActionButton } from '../../ui/tableTools';
+import { fillHeightSx } from '../../ui/fillHeight';
 
 const minorToInput = (minor: string): string => (Number(BigInt(minor)) / 100).toFixed(2).replace('.', ',');
 const startDateNote = (date: string): string | null => date ? `startDate=${date}` : null;
@@ -93,7 +94,7 @@ export function WealthTab({
   };
 
   return (
-    <Stack spacing={2.5}>
+    <Stack spacing={2.5} sx={fillHeightSx}>
       <Stack direction="row" justifyContent="flex-end" gap={1} useFlexGap flexWrap="wrap">
         <Button variant="outlined" onClick={() => setPanel('LIABILITY')}>+ Zobowiązanie</Button>
         <Button variant="contained" onClick={() => setPanel('ASSET')}>+ Aktywo własne</Button>

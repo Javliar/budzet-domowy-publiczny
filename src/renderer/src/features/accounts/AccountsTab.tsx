@@ -16,6 +16,7 @@ import { TransactionsTable } from './TransactionsTable';
 import { useState } from 'react';
 import { manualTransactionErrors } from './manualTransactionValidation';
 import { SavedParsersPanel } from '../importing/SavedParsersPanel';
+import { fillHeightSx } from '../../ui/fillHeight';
 
 /**
  * Konta i transakcje: tabela jest głównym elementem ekranu, a dodawanie transakcji
@@ -133,7 +134,7 @@ export function AccountsTab({
   const closeManual = (): void => { setManualSubmitted(false); closePanel(); };
 
   return (
-    <Stack spacing={2.5}>
+    <Stack spacing={2.5} sx={fillHeightSx}>
       <PageToolbar
         title="Konta i transakcje"
         context={activeAccount ? `${activeAccount.name} · ${activeAccount.currency}` : 'Wszystkie konta'}

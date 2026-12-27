@@ -6,6 +6,7 @@ import { SavingsSummary } from './SavingsSummary';
 import { BankDepositsTable, BondsTable } from './SavingsTables';
 import type { MutationLike, NextSavingEnd, SavingsFormMode } from './savingsTypes';
 import { EmployeeSavingsPanel } from './EmployeeSavingsPanel';
+import { fillHeightSx } from '../../ui/fillHeight';
 
 export function SavingsTab({
   visibleAccounts,
@@ -146,7 +147,7 @@ export function SavingsTab({
 }): JSX.Element {
   const closePanel = (): void => setSavingForm(null);
   return (
-    <Stack spacing={2.5}>
+    <Stack spacing={2.5} sx={fillHeightSx}>
       <PageToolbar
         title="Oszczędzanie"
         context="Obligacje skarbowe, lokaty i inne oszczędności"

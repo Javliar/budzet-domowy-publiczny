@@ -270,9 +270,12 @@ export function BrokerAccountsPanel({
 
 export function PortfolioCompanyCharts({ companyAllocationPnlChart }: any): JSX.Element {
   return (
-    <Card variant="outlined">
+    <Card variant="outlined" sx={{ display: 'flex', flexDirection: 'column' }}>
       <CardHeader title="Alokacja i wzrost / spadek według spółek" subheader="Słupki pokazują wartość pozycji, linia pokazuje zwrot procentowy." />
-      <CardContent><Chart option={companyAllocationPnlChart} height={380} /></CardContent>
+      {/* Wykres rośnie z kartą; warstwa absolutna, bo ECharts potrzebuje rodzica o znanej wysokości. */}
+      <CardContent sx={{ flexGrow: 1, display: 'flex' }}>
+        <Box sx={{ position: 'relative', flexGrow: 1, minHeight: 380 }}><Box sx={{ position: 'absolute', inset: 0 }}><Chart option={companyAllocationPnlChart} height="100%" /></Box></Box>
+      </CardContent>
     </Card>
   );
 }

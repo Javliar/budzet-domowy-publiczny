@@ -10,6 +10,7 @@ import { yearBalance } from './advisorModel';
 import { Panel, signed, zl, type AdvisorData, type AdvisorView } from './TaxAdvisor';
 import { advisorStepFor, isSettlementSeason, taxYearTimeline } from './yearOverviewModel';
 import { isYearClosed } from '@shared/taxDeadlines';
+import { fillHeightSx } from '../../ui/fillHeight';
 
 export type TaxMode = 'OVERVIEW' | 'SETTLEMENT';
 const warsawToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' });
@@ -79,7 +80,7 @@ export function YearOverview({ year, d, seen, onYear, onMode, onOpen }: { year: 
   const change = previous && balance !== null && balance !== previous.balance ? balance - previous.balance : null;
   useEffect(() => { if (balance !== null) seen.set(year, { balance, at: new Date() }); }, [balance, year, seen]);
 
-  return <Stack spacing={2.5} data-year-overview>
+  return <Stack spacing={2.5} sx={fillHeightSx} data-year-overview>
     <Stack direction="row" justifyContent="space-between" alignItems="flex-end" gap={1.5} flexWrap="wrap">
       <Box>
         <Typography variant="body2" color="text.secondary">Stan na {new Date(updatedAt || Date.now()).toLocaleString('pl-PL', { timeZone: 'Europe/Warsaw', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · odświeża się po każdym imporcie i zmianie danych</Typography>
@@ -99,8 +100,8 @@ export function YearOverview({ year, d, seen, onYear, onMode, onOpen }: { year: 
       <Kpi label="Ulgi i odliczenia" value={zl(deductions)} caption="IKZE, internet, darowizny i inne odliczenia od dochodu" />
     </Box>
 
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1.3fr) minmax(0,1fr)' }, gap: 2.5, alignItems: 'start' }}>
-      <Stack spacing={2.5}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1.3fr) minmax(0,1fr)' }, gap: 2.5, alignItems: { xs: 'start', lg: 'stretch' } }}>
+      <Stack spacing={2.5} sx={fillHeightSx}>
         <Card variant="outlined"><CardContent>
           <Typography sx={{ fontSize: 17, fontWeight: 650 }}>Terminy rozliczenia za {year}</Typography>
           <Box sx={{ mt: 1.5 }}><TaxTimeline year={year} /></Box>
@@ -118,7 +119,7 @@ export function YearOverview({ year, d, seen, onYear, onMode, onOpen }: { year: 
           </Box>}
         </CardContent></Card>
       </Stack>
-      <Stack spacing={2.5}>
+      <Stack spacing={2.5} sx={fillHeightSx}>
         <Card variant="outlined" data-overview-attention><CardContent>
           <Typography sx={{ fontSize: 17, fontWeight: 650 }}>Na co uważać</Typography>
           {!todo.length && !accountWarnings.length && <Typography variant="body2" sx={{ mt: 1 }}>Nie widzimy braków w danych tego roku.</Typography>}

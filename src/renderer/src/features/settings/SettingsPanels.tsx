@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Box, Button, Card, CardContent, CardHeader, Chip, LinearProgress, MenuItem, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import type { CategoryDto, DataQualityIssueDto, DataQualityReportDto } from '@shared/contracts';
 import { Metric, MetricGrid, Row } from '../../ui/layout';
+import { fillHeightSx } from '../../ui/fillHeight';
 
 type DataQualityActionProps = {
   categories?: CategoryDto[];
@@ -55,7 +56,7 @@ export function DataQualityPanel({
   const generatedAt = report.generatedAt ? new Date(report.generatedAt).toLocaleString('pl-PL') : 'brak daty';
   const issues = report.issues ?? [];
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} sx={fillHeightSx}>
       <Card variant="outlined">
         <CardHeader title="Jakość danych" subheader={`Ostatnie sprawdzenie: ${generatedAt}`} action={<Button variant="outlined" onClick={onRefresh}>Odśwież</Button>} />
         <CardContent>
@@ -71,7 +72,7 @@ export function DataQualityPanel({
       {issues.length === 0 ? (
         <Alert severity="success">Nie znaleziono problemów jakości danych.</Alert>
       ) : (
-        <Stack spacing={1.5}>
+        <Stack spacing={1.5} sx={fillHeightSx}>
           {issues.map((issue) => (
             <DataQualityIssueCard
               key={issue.id}

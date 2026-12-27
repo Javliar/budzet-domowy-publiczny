@@ -24,6 +24,7 @@ import { HouseholdPeopleCard, NewPersonButton, type HouseholdPerson } from './Ho
 import { RULE_ISSUE_LABELS, ruleIssues, type RuleIssue } from './ruleIssues';
 import { RuleDuplicatesButton } from './RuleDuplicatesButton';
 import { accountTypeHasTaxTreatment, applyAccountTypeChoice, applyTaxTreatmentChoice, taxTreatmentForNewAccount, type AccountTaxTreatment } from '@shared/accountOwnership';
+import { fillHeightSx } from '../../ui/fillHeight';
 
 type RuleFieldDto = CategorizationRuleDto['field'];
 type RuleFieldSelection = RuleFieldDto | 'COUNTERPARTY_AND_DESCRIPTION';
@@ -284,7 +285,7 @@ export function SettingsTab({
   };
 
   return (
-    <Stack spacing={2.5}>
+    <Stack spacing={2.5} sx={fillHeightSx}>
       <PageToolbar title="Ustawienia" context={SETTINGS_SECTIONS.find((section) => section.value === settingsSection)?.label} />
       {/* Podsekcje jako zakładki u góry (układ A): treść ma całą szerokość środka zamiast drugiej kolumny nawigacji. */}
       <Stack spacing={0.75}>
@@ -294,11 +295,11 @@ export function SettingsTab({
           {settingsSection !== 'ABOUT' && <Typography variant="body2" color="text.secondary" noWrap data-testid="app-version">Wersja {__APP_VERSION__}</Typography>}
         </Stack>
       </Stack>
-      <Box>
-        <Stack spacing={2.5} sx={{ minWidth: 0 }}>
+      <Box sx={fillHeightSx}>
+        <Stack spacing={2.5} sx={{ ...fillHeightSx, minWidth: 0 }}>
 
       {settingsSection === 'SYSTEM' && (
-        <Stack spacing={3}>
+        <Stack spacing={3} sx={fillHeightSx}>
           <Card variant="outlined" data-tour="profiles">
             <CardHeader title="Profile użytkownika i bezpieczeństwo" subheader="Każdy profil ma własną bazę, backupy oraz hasło chroniące dostęp do jego danych." />
             <CardContent>
@@ -370,7 +371,7 @@ export function SettingsTab({
         </Stack>
       )}
       {settingsSection === 'ACCOUNTS' && (
-        <Stack spacing={3}>
+        <Stack spacing={3} sx={fillHeightSx}>
           <Card variant="outlined" data-tour="add-account">
             <CardHeader title="Dodaj konto" subheader="Konto bankowe, gotówka, karta, rachunek maklerski albo obligacje." />
             <CardContent>
@@ -500,7 +501,7 @@ export function SettingsTab({
       )}
 
       {settingsSection === 'CATEGORIES' && (
-        <Stack spacing={3}>
+        <Stack spacing={3} sx={fillHeightSx}>
           <Card variant="outlined" data-tour="categories">
             <CardHeader
               title="Kategorie"
@@ -746,7 +747,7 @@ export function SettingsTab({
       )}
 
       {settingsSection === 'DASHBOARD' && (
-        <Stack spacing={2.5} data-tour="preferences">
+        <Stack spacing={2.5} sx={fillHeightSx} data-tour="preferences">
           <Card variant="outlined"><CardHeader title="Preferencje" subheader="Dostosuj dashboard, próg koncentracji portfela i informacje pojawiające się w Centrum uwagi." /></Card>
           <Card variant="outlined">
             <CardHeader title="Aktualizacja przy uruchomieniu" subheader="Kontroluj automatyczne pobieranie cen i przeliczanie danych po otwarciu aplikacji." />
