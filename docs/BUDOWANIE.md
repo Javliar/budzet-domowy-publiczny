@@ -3,7 +3,7 @@
 Potrzebne są [Node.js 22](https://nodejs.org/) i git. Kompilator nie jest potrzebny: moduły bazy danych i haseł mają gotowe pliki dla Windows i Linuksa.
 
 ```bash
-git clone https://github.com/Javliar/budzet-domowy-publiczny budzet-domowy
+git clone https://github.com/Javliar/budzet-domowy
 cd budzet-domowy
 npm ci --ignore-scripts   # bez tej opcji npm próbuje kompilować moduł bazy
 npm run postinstall       # klient bazy danych i Electron
